@@ -1,6 +1,6 @@
 'use strict';
 
-const CACHE_NAME = 'tradelab-shell-v1';
+const CACHE_NAME = 'tradelab-shell-v2';
 const APP_SHELL = [
   '/',
   '/styles.css',

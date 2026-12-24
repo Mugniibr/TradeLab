@@ -3,6 +3,7 @@
 
   const HIDE_BALANCE_KEY = 'tradelab_hide_balance';
   const MASKED_IDR = 'Rp ••••••';
+  const SWR_COOLDOWN_MS = 5000;
   const SHORT_MONTHS_ID = [
     'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
     'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des',
@@ -13,6 +14,16 @@
     route: normalizeRoute(window.location.pathname),
     dashboard: null,
     trades: [],
+    tradesLoaded: false,
+    cache: {
+      dashboardAt: 0,
+      tradesAt: 0,
+      dashboardSig: '',
+      tradesSig: '',
+      dashboardInFlight: null,
+      tradesInFlight: null,
+      dirty: false,
+    },
     journalFilter: 'all',
     hideBalance: loadHideBalance(),
     loading: false,
@@ -157,7 +168,7 @@
     };
 
     const el = document.createElement('div');
-    el.className = `toast-item pointer-events-auto w-full max-w-[350px] backdrop-blur-2xl border rounded-2xl px-4 py-3 flex items-center gap-2.5 shadow-2xl shadow-midnight-navy/80 ${toneClasses[type] || toneClasses.info}`;
+    el.className = `toast-item pointer-events-auto w-full max-w-[350px] border rounded-2xl px-4 py-3 flex items-center gap-2.5 shadow-lg shadow-midnight-navy/60 ${toneClasses[type] || toneClasses.info}`;
     el.innerHTML = `
       <span class="material-symbols-outlined text-[18px] shrink-0" aria-hidden="true">${iconNames[type] || 'info'}</span>
       <span class="font-label text-label-md leading-snug">${escapeHtml(message)}</span>
@@ -173,6 +184,25 @@
 
   // --- API Helpers ---
 
+  function invalidateCache() {
+    state.cache.dashboardAt = 0;
+    state.cache.tradesAt = 0;
+    state.cache.dirty = true;
+  }
+
+  function resetAllCache() {
+    state.dashboard = null;
+    state.trades = [];
+    state.tradesLoaded = false;
+    state.cache.dashboardAt = 0;
+    state.cache.tradesAt = 0;
+    state.cache.dashboardSig = '';
+    state.cache.tradesSig = '';
+    state.cache.dashboardInFlight = null;
+    state.cache.tradesInFlight = null;
+    state.cache.dirty = false;
+  }
+
   async function apiFetch(url, options = {}) {
     const res = await fetch(url, {
       credentials: 'same-origin',
@@ -184,6 +214,7 @@
     });
     const data = await res.json().catch(() => ({}));
     if (res.status === 401 && data && data.code === 'PIN_REQUIRED') {
+      resetAllCache();
       state.pinEnabled = true;
       state.authenticated = false;
       state.pinError = '';
@@ -203,31 +234,118 @@
     return state.authenticated;
   }
 
-  async function refreshDashboard() {
-    const { ok, status, data } = await apiFetch('/api/dashboard');
-    if (ok) {
-      state.dashboard = data;
-      if (!state.form.pair) {
-        state.form.pair = data.config.default_pair || 'XAUUSD';
-      }
-    } else if (status !== 401) {
-      showToast(data.error || 'Gagal memuat dashboard.', 'error');
+  async function refreshDashboard({ force = false, silent = false } = {}) {
+    if (!force && state.cache.dashboardInFlight) {
+      return state.cache.dashboardInFlight;
     }
-    return ok;
+    if (
+      !force &&
+      !state.cache.dirty &&
+      state.dashboard &&
+      Date.now() - state.cache.dashboardAt < SWR_COOLDOWN_MS
+    ) {
+      return { ok: true, changed: false };
+    }
+
+    const promise = (async () => {
+      const { ok, status, data } = await apiFetch('/api/dashboard');
+      if (ok) {
+        const nextSig = JSON.stringify(data);
+        const changed = nextSig !== state.cache.dashboardSig;
+        state.dashboard = data;
+        state.cache.dashboardSig = nextSig;
+        state.cache.dashboardAt = Date.now();
+        state.cache.dirty = false;
+        if (!state.form.pair) {
+          state.form.pair = data.config.default_pair || 'XAUUSD';
+        }
+        return { ok: true, changed };
+      }
+      if (!silent && status !== 401) {
+        showToast(data.error || 'Gagal memuat dashboard.', 'error');
+      }
+      return { ok: false, changed: false };
+    })();
+
+    state.cache.dashboardInFlight = promise;
+    try {
+      return await promise;
+    } finally {
+      if (state.cache.dashboardInFlight === promise) {
+        state.cache.dashboardInFlight = null;
+      }
+    }
   }
 
-  async function refreshTrades() {
-    const { ok, status, data } = await apiFetch('/api/trades');
-    if (ok) {
-      state.trades = data.trades || [];
-      if (state.dashboard) {
-        state.dashboard.guardrail = data.guardrail;
-        state.dashboard.config = data.config;
-      }
-    } else if (status !== 401) {
-      showToast(data.error || 'Gagal memuat jurnal transaksi.', 'error');
+  async function refreshTrades({ force = false, silent = false } = {}) {
+    if (!force && state.cache.tradesInFlight) {
+      return state.cache.tradesInFlight;
     }
-    return ok;
+    if (
+      !force &&
+      !state.cache.dirty &&
+      state.tradesLoaded &&
+      Date.now() - state.cache.tradesAt < SWR_COOLDOWN_MS
+    ) {
+      return { ok: true, changed: false };
+    }
+
+    const promise = (async () => {
+      const { ok, status, data } = await apiFetch('/api/trades');
+      if (ok) {
+        const nextSig = JSON.stringify({
+          trades: data.trades || [],
+          guardrail: data.guardrail,
+          config: data.config,
+        });
+        const changed = nextSig !== state.cache.tradesSig;
+        state.trades = data.trades || [];
+        state.tradesLoaded = true;
+        state.cache.tradesSig = nextSig;
+        state.cache.tradesAt = Date.now();
+        if (state.dashboard) {
+          state.dashboard.guardrail = data.guardrail;
+          state.dashboard.config = data.config;
+        }
+        return { ok: true, changed };
+      }
+      if (!silent && status !== 401) {
+        showToast(data.error || 'Gagal memuat jurnal transaksi.', 'error');
+      }
+      return { ok: false, changed: false };
+    })();
+
+    state.cache.tradesInFlight = promise;
+    try {
+      return await promise;
+    } finally {
+      if (state.cache.tradesInFlight === promise) {
+        state.cache.tradesInFlight = null;
+      }
+    }
+  }
+
+  function revalidateActiveRoute(route) {
+    // Do not wipe unsaved form inputs on /catat or /pengaturan
+    const canRerender = () => state.route === route && modalRoot.hidden && route !== '/catat' && route !== '/pengaturan';
+
+    if (route === '/jurnal') {
+      const hadTrades = state.tradesLoaded;
+      refreshTrades({ silent: true }).then((res) => {
+        if (res.ok && (!hadTrades || res.changed) && canRerender()) {
+          render();
+        }
+      });
+      if (Date.now() - state.cache.dashboardAt >= SWR_COOLDOWN_MS || state.cache.dirty) {
+        refreshDashboard({ silent: true });
+      }
+    } else {
+      refreshDashboard({ silent: true }).then((res) => {
+        if (res.ok && res.changed && canRerender()) {
+          render();
+        }
+      });
+    }
   }
 
   function downloadCsv() {
@@ -268,6 +386,7 @@
 
   async function navigate(route, options = {}) {
     const normalized = normalizeRoute(route);
+    const force = Boolean(options.force);
     state.route = normalized;
     if (!options.replace && window.location.pathname !== normalized) {
       window.history.pushState({}, '', normalized);
@@ -277,13 +396,25 @@
     updateBottomNav();
     window.scrollTo({ top: 0, behavior: 'instant' });
 
-    if (!state.dashboard || options.refresh !== false) {
-      await refreshDashboard();
+    // Cold boot or explicit forced refresh after mutation
+    if (!state.dashboard || force) {
+      if (normalized === '/jurnal') {
+        await Promise.all([
+          refreshDashboard({ force }),
+          refreshTrades({ force }),
+        ]);
+      } else {
+        await refreshDashboard({ force });
+      }
+      render();
+      return;
     }
-    if (normalized === '/jurnal') {
-      await refreshTrades();
-    }
+
+    // Instant 0 ms tab switch using in-memory SWR cache
     render();
+    if (options.refresh !== false) {
+      revalidateActiveRoute(normalized);
+    }
   }
 
   // --- Modals ---
@@ -296,7 +427,7 @@
 
   function openModal(html, onBind) {
     modalRoot.innerHTML = `
-      <div class="modal-panel w-full max-w-[360px] bg-surface-container-low/95 backdrop-blur-2xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg shadow-2xl shadow-midnight-navy/90 max-h-[90vh] overflow-y-auto">
+      <div class="modal-panel w-full max-w-[360px] glass-modal border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg max-h-[90vh] overflow-y-auto">
         ${html}
       </div>
     `;
@@ -375,9 +506,11 @@
           body: JSON.stringify({ reason: 'MANUAL_LOCK' }),
         });
         if (ok) {
+          invalidateCache();
           if (state.dashboard) state.dashboard.guardrail = data.guardrail;
           showToast('Sesi trading dikunci hingga 00:00 WIB besok.', 'warning');
           render();
+          refreshDashboard({ force: true, silent: true });
         } else {
           showToast(data.error || 'Gagal mengunci sesi.', 'error');
         }
@@ -453,7 +586,7 @@
         <textarea id="close-notes-input" rows="2" placeholder="Tulis alasan atau evaluasi eksekusi..." class="w-full bg-surface-container/70 border border-white/15 rounded-md px-4 py-2.5 font-input text-input-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">${escapeHtml(trade.notes || '')}</textarea>
       </label>
 
-      <button id="close-submit-btn" type="button" class="w-full inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-2xl shadow-midnight-navy/70 active:scale-[0.98] transition-transform">
+      <button id="close-submit-btn" type="button" class="w-full inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-lg shadow-midnight-navy/40 active:scale-[0.98] transition-transform">
         <span class="font-label text-label-lg text-on-cta">Simpan Hasil Trade</span>
         <span class="w-10 h-10 rounded-full bg-on-cta text-cta inline-flex items-center justify-center shrink-0" aria-hidden="true">
           <span class="material-symbols-outlined text-[20px]">check</span>
@@ -546,13 +679,20 @@
         }
 
         closeModal();
+        invalidateCache();
+        if (state.dashboard) {
+          if (data.guardrail) state.dashboard.guardrail = data.guardrail;
+          if (data.stats) state.dashboard.stats = data.stats;
+        }
         if (data.risk_warning) {
           showToast(data.risk_warning.message, 'warning');
         } else {
           showToast(`Trade ditutup sebagai ${selectedResult}.`, 'success');
         }
-        await refreshDashboard();
-        await refreshTrades();
+        await Promise.all([
+          refreshDashboard({ force: true }),
+          refreshTrades({ force: true }),
+        ]);
         render();
       });
     });
@@ -585,7 +725,7 @@
           <input id="ver-risk-input" type="text" inputmode="numeric" value="${escapeHtml(String(cfg.risk_per_trade))}" class="w-full bg-surface-container/70 border border-white/15 rounded-md px-3.5 py-3 font-input text-input-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
         </label>
       </div>
-      <button id="ver-submit-btn" type="button" class="w-full inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-2xl shadow-midnight-navy/70">
+      <button id="ver-submit-btn" type="button" class="w-full inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-lg shadow-midnight-navy/40">
         <span class="font-label text-label-lg text-on-cta">Aktifkan Versi Baru</span>
         <span class="w-10 h-10 rounded-full bg-on-cta text-cta inline-flex items-center justify-center shrink-0" aria-hidden="true">
           <span class="material-symbols-outlined text-[20px]">add</span>
@@ -613,9 +753,13 @@
           return;
         }
         closeModal();
+        invalidateCache();
         state.form.pair = data.active.default_pair || 'XAUUSD';
         showToast(`Versi "${data.active.name}" aktif!`, 'success');
-        await refreshDashboard();
+        await Promise.all([
+          refreshDashboard({ force: true }),
+          refreshTrades({ force: true }),
+        ]);
         render();
       });
     });
@@ -650,9 +794,13 @@
           const { ok, data } = await apiFetch(`/api/config/${id}/activate`, { method: 'POST' });
           if (ok) {
             closeModal();
+            invalidateCache();
             state.form.pair = data.active.default_pair || 'XAUUSD';
             showToast(`Beralih ke "${data.active.name}"`, 'success');
-            await refreshDashboard();
+            await Promise.all([
+              refreshDashboard({ force: true }),
+              refreshTrades({ force: true }),
+            ]);
             render();
           } else {
             showToast(data.error || 'Gagal mengganti versi strategi.', 'error');
@@ -750,7 +898,7 @@
         : 'bg-success';
 
     const softBannerHtml = guardrail.daily_target_reached ? `
-      <div role="status" class="bg-success-container/70 backdrop-blur-xl border border-success/40 rounded-2xl px-4 py-3 flex items-start gap-2.5 shadow-lg shadow-midnight-navy/50">
+      <div role="status" class="bg-success-container/80 border border-success/40 rounded-2xl px-4 py-3 flex items-start gap-2.5 shadow-lg shadow-midnight-navy/40">
         <span class="material-symbols-outlined text-[18px] text-success mt-0.5 shrink-0" aria-hidden="true">check_circle</span>
         <p class="font-body text-body-sm text-on-success-container text-pretty">
           ${escapeHtml(guardrail.soft_warning_message)}
@@ -759,12 +907,12 @@
     ` : '';
 
     const lockBtnClasses = guardrail.hard_lock
-      ? 'w-10 h-10 rounded-full bg-error-container/80 backdrop-blur-xl border border-error/40 text-error inline-flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error'
-      : 'w-10 h-10 rounded-full bg-surface-container-low/70 backdrop-blur-xl border border-white/15 text-on-surface inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-surface-container/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+      ? 'w-10 h-10 rounded-full bg-error-container/85 border border-error/40 text-error inline-flex items-center justify-center transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-error'
+      : 'w-10 h-10 rounded-full glass-pill border border-white/15 text-on-surface inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-surface-container/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
 
     const ctaHtml = guardrail.hard_lock
       ? `
-        <button id="primary-trade-cta" type="button" disabled aria-disabled="true" class="w-full inline-flex items-center justify-between gap-4 bg-cta/45 text-on-cta pl-6 pr-2 py-2 rounded-full font-label opacity-55 cursor-not-allowed shadow-xl shadow-midnight-navy/60">
+        <button id="primary-trade-cta" type="button" disabled aria-disabled="true" class="w-full inline-flex items-center justify-between gap-4 bg-cta/45 text-on-cta pl-6 pr-2 py-2 rounded-full font-label opacity-55 cursor-not-allowed shadow-lg shadow-midnight-navy/40">
           <span class="font-label text-label-lg text-on-cta">Terkunci hingga 00:00 WIB</span>
           <span class="w-10 h-10 rounded-full bg-on-cta text-cta inline-flex items-center justify-center shrink-0" aria-hidden="true">
             <span class="material-symbols-outlined text-[20px]">lock</span>
@@ -772,7 +920,7 @@
         </button>
       `
       : `
-        <button id="primary-trade-cta" type="button" class="w-full inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-2xl shadow-midnight-navy/70 transition-transform duration-state-change ease-state-change hover:scale-[1.01] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <button id="primary-trade-cta" type="button" class="w-full inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-lg shadow-midnight-navy/40 transition-transform duration-state-change ease-state-change hover:scale-[1.01] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="font-label text-label-lg text-on-cta">+ Catat Trade</span>
           <span class="w-10 h-10 rounded-full bg-on-cta text-cta inline-flex items-center justify-center shrink-0" aria-hidden="true">
             <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
@@ -815,7 +963,7 @@
         </div>
 
         <div class="flex items-center gap-gutter-sm shrink-0">
-          <button id="toggle-balance-btn" type="button" aria-label="${state.hideBalance ? 'Tampilkan saldo' : 'Sembunyikan saldo'}" aria-pressed="${state.hideBalance}" class="w-10 h-10 rounded-full bg-surface-container-low/70 backdrop-blur-xl border border-white/15 text-on-surface inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-surface-container/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button id="toggle-balance-btn" type="button" aria-label="${state.hideBalance ? 'Tampilkan saldo' : 'Sembunyikan saldo'}" aria-pressed="${state.hideBalance}" class="w-10 h-10 rounded-full glass-pill border border-white/15 text-on-surface inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-surface-container/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <span class="material-symbols-outlined text-[20px]" aria-hidden="true">${state.hideBalance ? 'visibility_off' : 'visibility'}</span>
           </button>
 
@@ -829,7 +977,7 @@
         ${softBannerHtml}
 
         <!-- Hero Balance Card (Frosted Glass) -->
-        <section aria-label="Ringkasan Saldo dan Guardrail" class="relative bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg shadow-2xl shadow-midnight-navy/60">
+        <section aria-label="Ringkasan Saldo dan Guardrail" class="relative glass-card border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg">
           <div class="flex items-start justify-between gap-gutter-md">
             <div class="flex flex-col gap-1 min-w-0">
               <span class="font-label text-label-md text-on-surface-variant">Total Ekuitas</span>
@@ -859,7 +1007,7 @@
         </section>
 
         <!-- Radial Progress Gauge Card -->
-        <section aria-label="Progres Pengumpulan Data" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col items-center gap-gutter-sm shadow-xl shadow-midnight-navy/50">
+        <section aria-label="Progres Pengumpulan Data" class="glass-card border border-white/15 rounded-2xl p-5 flex flex-col items-center gap-gutter-sm">
           <div class="w-full flex items-center justify-between">
             <span class="font-label text-label-md text-on-surface-variant">Target Sampel</span>
             <span class="font-label text-label-sm text-primary tabular-nums">${stats.sample_progress_pct.toFixed(stats.sample_progress_pct % 1 === 0 ? 0 : 1)}% Selesai</span>
@@ -872,13 +1020,6 @@
                   <stop offset="0%" stop-color="#38BDF8"></stop>
                   <stop offset="100%" stop-color="#10B981"></stop>
                 </linearGradient>
-                <filter id="gaugeGlow" x="-20%" y="-20%" width="140%" height="140%">
-                  <feGaussianBlur stdDeviation="3.5" result="blur"></feGaussianBlur>
-                  <feMerge>
-                    <feMergeNode in="blur"></feMergeNode>
-                    <feMergeNode in="SourceGraphic"></feMergeNode>
-                  </feMerge>
-                </filter>
               </defs>
 
               <g id="gauge-ticks" stroke="#94A3B8" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round">
@@ -904,7 +1045,7 @@
               </g>
 
               <path d="M 34 120 A 86 86 0 0 1 206 120" fill="none" stroke="#1E3358" stroke-width="12" stroke-linecap="round"></path>
-              ${stats.closed_count > 0 ? `<path d="M 34 120 A 86 86 0 0 1 206 120" fill="none" stroke="url(#gaugeArcGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${gaugeDash} 270.2" filter="url(#gaugeGlow)" class="gauge-arc-animated"></path>` : ''}
+              ${stats.closed_count > 0 ? `<path d="M 34 120 A 86 86 0 0 1 206 120" fill="none" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="18" stroke-linecap="round" stroke-dasharray="${gaugeDash} 270.2" class="gauge-arc-animated"></path><path d="M 34 120 A 86 86 0 0 1 206 120" fill="none" stroke="url(#gaugeArcGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${gaugeDash} 270.2" class="gauge-arc-animated"></path>` : ''}
             </svg>
 
             <div class="absolute bottom-1 inset-x-0 flex flex-col items-center gap-0.5 text-center px-2">
@@ -918,7 +1059,7 @@
 
         <!-- 2x2 Glass Stat Grid -->
         <section aria-label="Metrik Performa" class="grid grid-cols-2 gap-gutter-md items-stretch">
-          <article class="h-full bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-gutter-sm">
+          <article class="h-full glass-card border border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-gutter-sm">
             <div class="flex items-center justify-between gap-1">
               <span class="font-label text-label-sm text-on-surface-variant">Win Rate</span>
               <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>
@@ -926,7 +1067,7 @@
             <p class="font-headline text-headline-lg-mobile text-on-surface tabular-nums">${stats.win_rate_pct.toFixed(stats.win_rate_pct % 1 === 0 ? 0 : 1)}%</p>
           </article>
 
-          <article class="h-full bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-gutter-sm">
+          <article class="h-full glass-card border border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-gutter-sm">
             <div class="flex items-center justify-between gap-1">
               <span class="font-label text-label-sm text-on-surface-variant">Profit Factor</span>
               <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">bolt</span>
@@ -934,7 +1075,7 @@
             <p class="font-headline text-headline-lg-mobile text-on-surface tabular-nums">${escapeHtml(stats.profit_factor_display)}</p>
           </article>
 
-          <article class="h-full bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-gutter-sm">
+          <article class="h-full glass-card border border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-gutter-sm">
             <div class="flex items-center justify-between gap-1">
               <span class="font-label text-label-sm text-on-surface-variant">Max Drawdown</span>
               <span class="material-symbols-outlined text-[16px] text-error" aria-hidden="true">south_east</span>
@@ -945,7 +1086,7 @@
             </div>
           </article>
 
-          <article class="h-full bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-gutter-sm">
+          <article class="h-full glass-card border border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-gutter-sm">
             <div class="flex items-center justify-between gap-1">
               <span class="font-label text-label-sm text-on-surface-variant">Discipline Score</span>
               <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">shield</span>
@@ -955,7 +1096,7 @@
         </section>
 
         <!-- Compact Glass Expectancy Bar -->
-        <section aria-label="Expectancy per Trade" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl px-5 py-3.5 flex items-center justify-between gap-gutter-md shadow-lg shadow-midnight-navy/40">
+        <section aria-label="Expectancy per Trade" class="glass-card border border-white/15 rounded-2xl px-5 py-3.5 flex items-center justify-between gap-gutter-md">
           <div class="flex items-center gap-2">
             <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">query_stats</span>
             <span class="font-label text-label-md text-on-surface-variant">Expectancy / Trade</span>
@@ -964,7 +1105,7 @@
         </section>
 
         <!-- Equity Curve Card -->
-        <section aria-label="Kurva Ekuitas" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-md shadow-xl shadow-midnight-navy/50">
+        <section aria-label="Kurva Ekuitas" class="glass-card border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-md">
           <div class="flex items-center justify-between gap-gutter-sm">
             <div class="flex flex-col gap-0.5">
               <h2 class="font-title text-title-md text-on-surface">Equity Curve</h2>
@@ -1049,14 +1190,14 @@
 
     const bannerHtml = guardrail.hard_lock
       ? `
-        <div role="alert" class="w-full bg-error-container/70 backdrop-blur-xl border border-error/40 rounded-2xl px-4 py-3 flex items-start gap-2.5">
+        <div role="alert" class="w-full bg-error-container/80 border border-error/40 rounded-2xl px-4 py-3 flex items-start gap-2.5">
           <span class="material-symbols-outlined text-[18px] text-error mt-0.5 shrink-0" aria-hidden="true">lock</span>
           <span class="font-body text-body-sm text-on-error-container text-pretty">${escapeHtml(guardrail.lock_message)}</span>
         </div>
       `
       : guardrail.soft_warning
         ? `
-          <div role="status" class="w-full bg-success-container/70 backdrop-blur-xl border border-success/40 rounded-2xl px-4 py-3 flex items-start gap-2.5">
+          <div role="status" class="w-full bg-success-container/80 border border-success/40 rounded-2xl px-4 py-3 flex items-start gap-2.5">
             <span class="material-symbols-outlined text-[18px] text-success mt-0.5 shrink-0" aria-hidden="true">flag</span>
             <span class="font-body text-body-sm text-on-success-container text-pretty">${escapeHtml(guardrail.soft_warning_message)}</span>
           </div>
@@ -1068,7 +1209,7 @@
     viewRoot.innerHTML = `
       <!-- Top Bar -->
       <header class="flex items-center gap-gutter-md">
-        <button id="back-to-dashboard" type="button" aria-label="Kembali ke Dashboard" class="w-10 h-10 rounded-full bg-surface-container-low/70 backdrop-blur-xl border border-white/15 text-on-surface inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change hover:bg-surface-container/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <button id="back-to-dashboard" type="button" aria-label="Kembali ke Dashboard" class="w-10 h-10 rounded-full glass-pill border border-white/15 text-on-surface inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change hover:bg-surface-container/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
           <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
         </button>
         <h1 class="font-headline text-headline-lg-mobile text-on-surface">Catat Pending Order</h1>
@@ -1076,7 +1217,7 @@
 
       <main class="flex flex-col gap-gutter-lg flex-1">
         <!-- Guardrail Quota Pill -->
-        <div role="status" class="w-full bg-primary-container/60 backdrop-blur-xl border border-primary/30 rounded-full px-4 py-2 flex items-center justify-center gap-2">
+        <div role="status" class="w-full bg-primary-container/75 border border-primary/30 rounded-full px-4 py-2 flex items-center justify-center gap-2">
           <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">shield</span>
           <span class="font-label text-label-md text-on-primary-container tabular-nums">Sisa Kuota: ${guardrail.remaining_entry} Entry • ${guardrail.remaining_sl} SL</span>
         </div>
@@ -1084,7 +1225,7 @@
         ${bannerHtml}
 
         <!-- Segmented Toggle: BUY / SELL -->
-        <div role="group" aria-label="Arah Transaksi" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 p-1.5 rounded-full grid grid-cols-2 gap-1.5">
+        <div role="group" aria-label="Arah Transaksi" class="glass-card border border-white/15 p-1.5 rounded-full grid grid-cols-2 gap-1.5">
           <button id="btn-buy" type="button" aria-pressed="${isBuy}" class="py-2.5 rounded-full font-label transition-colors duration-state-change ease-state-change ${isBuy ? 'bg-success text-on-success shadow-lg shadow-success/20' : 'text-on-surface-variant hover:text-on-surface'}">
             <span class="font-label text-label-lg">BUY</span>
           </button>
@@ -1095,7 +1236,7 @@
 
         <!-- Form Inputs Card -->
         <form id="trade-form" class="flex flex-col gap-gutter-lg" novalidate>
-          <div class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg shadow-xl shadow-midnight-navy/50">
+          <div class="glass-card border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg">
             <label class="flex flex-col gap-1.5">
               <span class="font-label text-label-md text-on-surface-variant">Pair</span>
               <input id="input-pair" type="text" value="${escapeHtml(state.form.pair)}" placeholder="XAUUSD" class="w-full bg-surface-container/70 border border-white/15 rounded-md px-4 py-3 font-input text-input-md text-on-surface placeholder:text-on-surface-variant/60 uppercase focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
@@ -1143,7 +1284,7 @@
           </div>
 
           <!-- Auto-Calculated Preview Card -->
-          <section aria-label="Kalkulasi Risiko" class="bg-surface-container-low/65 backdrop-blur-xl border border-primary/25 rounded-2xl p-4 grid grid-cols-2 gap-gutter-md">
+          <section aria-label="Kalkulasi Risiko" class="glass-card border border-primary/25 rounded-2xl p-4 grid grid-cols-2 gap-gutter-md">
             <div class="flex flex-col gap-0.5">
               <span class="font-label text-label-sm text-on-surface-variant">Planned R:R</span>
               <p id="calc-rr" class="font-headline text-headline-md text-primary tabular-nums">${escapeHtml(calc.rrText)}</p>
@@ -1155,7 +1296,7 @@
           </section>
 
           <!-- Discipline Toggle & Notes -->
-          <section aria-label="Checklist Disiplin" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-md">
+          <section aria-label="Checklist Disiplin" class="glass-card border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-md">
             <div class="flex items-center justify-between gap-gutter-md">
               <div class="flex flex-col gap-0.5">
                 <span class="font-title text-title-md text-on-surface">Sesuai Plan?</span>
@@ -1174,7 +1315,7 @@
 
           <!-- Submit CTA -->
           <div class="pt-1">
-            <button id="save-order-btn" type="submit" ${guardrail.hard_lock ? 'disabled' : ''} class="w-full inline-flex items-center justify-between gap-4 ${guardrail.hard_lock ? 'bg-cta/45 opacity-55 cursor-not-allowed' : 'bg-cta hover:scale-[1.01] active:scale-[0.98]'} text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-2xl shadow-midnight-navy/70 transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button id="save-order-btn" type="submit" ${guardrail.hard_lock ? 'disabled' : ''} class="w-full inline-flex items-center justify-between gap-4 ${guardrail.hard_lock ? 'bg-cta/45 opacity-55 cursor-not-allowed' : 'bg-cta hover:scale-[1.01] active:scale-[0.98]'} text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-lg shadow-midnight-navy/40 transition-transform duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <span class="font-label text-label-lg text-on-cta">${guardrail.hard_lock ? 'Terkunci hingga 00:00 WIB' : 'Simpan Order'}</span>
               <span class="w-10 h-10 rounded-full bg-on-cta text-cta inline-flex items-center justify-center shrink-0" aria-hidden="true">
                 <span class="material-symbols-outlined text-[20px]">${guardrail.hard_lock ? 'lock' : 'arrow_forward'}</span>
@@ -1295,8 +1436,9 @@
       state.form.notes = '';
       state.form.is_following_plan = true;
 
+      invalidateCache();
       showToast('Pending order berhasil dicatat!', 'success');
-      await navigate('/jurnal');
+      await navigate('/jurnal', { force: true });
     };
 
     document.getElementById('trade-form').addEventListener('submit', async (e) => {
@@ -1392,7 +1534,7 @@
       `;
 
     return `
-      <article class="trade-card bg-surface-container-low/65 backdrop-blur-xl border ${borderClass} rounded-2xl p-5 flex flex-col gap-gutter-md shadow-xl shadow-midnight-navy/50">
+      <article class="trade-card glass-card border ${borderClass} rounded-2xl p-5 flex flex-col gap-gutter-md">
         <header class="flex items-start justify-between gap-gutter-sm">
           <div class="flex flex-col gap-0.5 min-w-0">
             <div class="flex items-center gap-2 flex-wrap">
@@ -1422,9 +1564,15 @@
       return true;
     });
 
-    const listHtml = filtered.length === 0
+    const listHtml = !state.tradesLoaded
       ? `
-        <div class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-7 flex flex-col items-center text-center gap-gutter-md shadow-xl shadow-midnight-navy/50">
+        <div class="glass-card border border-white/15 rounded-2xl p-6 text-center">
+          <span class="font-label text-label-md text-on-surface-variant">Memuat riwayat transaksi...</span>
+        </div>
+      `
+      : filtered.length === 0
+      ? `
+        <div class="glass-card border border-white/15 rounded-2xl p-7 flex flex-col items-center text-center gap-gutter-md">
           <span class="w-14 h-14 rounded-full bg-surface-container border border-white/10 inline-flex items-center justify-center text-primary">
             <span class="material-symbols-outlined text-[28px]" aria-hidden="true">menu_book</span>
           </span>
@@ -1454,7 +1602,7 @@
           <h1 class="font-headline text-headline-lg-mobile text-on-surface">Jurnal Transaksi</h1>
         </div>
 
-        <button id="export-csv-btn" type="button" class="inline-flex items-center gap-1.5 bg-surface-container-low/70 backdrop-blur-xl border border-white/15 text-on-surface px-3.5 py-2 rounded-full font-label transition-colors duration-state-change ease-state-change hover:bg-surface-container/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0">
+        <button id="export-csv-btn" type="button" class="inline-flex items-center gap-1.5 glass-pill border border-white/15 text-on-surface px-3.5 py-2 rounded-full font-label transition-colors duration-state-change ease-state-change hover:bg-surface-container/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0">
           <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">download</span>
           <span class="font-label text-label-sm text-on-surface">Export CSV</span>
         </button>
@@ -1462,7 +1610,7 @@
 
       <main class="flex flex-col gap-gutter-lg">
         <!-- Filter Pills -->
-        <div role="tablist" aria-label="Filter status transaksi" class="w-full grid grid-cols-3 gap-1 bg-surface-container-low/65 backdrop-blur-xl border border-white/15 p-1.5 rounded-full">
+        <div role="tablist" aria-label="Filter status transaksi" class="w-full grid grid-cols-3 gap-1 glass-card border border-white/15 p-1.5 rounded-full">
           ${[
             { key: 'all', label: 'Semua' },
             { key: 'pending', label: 'Pending/Open' },
@@ -1523,9 +1671,12 @@
             body: JSON.stringify({ status: 'OPEN' }),
           });
           if (ok) {
+            invalidateCache();
             showToast('Status trade diubah menjadi OPEN.', 'info');
-            await refreshDashboard();
-            await refreshTrades();
+            await Promise.all([
+              refreshDashboard({ force: true }),
+              refreshTrades({ force: true }),
+            ]);
             renderJurnal();
           } else {
             showToast(data.error || 'Gagal memperbarui status.', 'error');
@@ -1544,9 +1695,12 @@
                 body: JSON.stringify({ status: 'CANCELLED' }),
               });
               if (ok) {
+                invalidateCache();
                 showToast('Pending order dibatalkan.', 'info');
-                await refreshDashboard();
-                await refreshTrades();
+                await Promise.all([
+                  refreshDashboard({ force: true }),
+                  refreshTrades({ force: true }),
+                ]);
                 renderJurnal();
               } else {
                 showToast(data.error || 'Gagal membatalkan order.', 'error');
@@ -1574,7 +1728,7 @@
           <h1 class="font-headline text-headline-lg-mobile text-on-surface">Pengaturan</h1>
         </div>
 
-        <button id="strategy-badge-btn" type="button" class="inline-flex items-center gap-1.5 bg-primary-container/70 backdrop-blur-xl text-on-primary-container border border-primary/30 px-3 py-1.5 rounded-full min-w-0 max-w-[205px] ${hasMultipleConfigs ? 'cursor-pointer hover:bg-primary-container' : 'cursor-default'}">
+        <button id="strategy-badge-btn" type="button" class="inline-flex items-center gap-1.5 bg-primary-container/85 text-on-primary-container border border-primary/30 px-3 py-1.5 rounded-full min-w-0 max-w-[205px] ${hasMultipleConfigs ? 'cursor-pointer hover:bg-primary-container' : 'cursor-default'}">
           <span class="w-1.5 h-1.5 rounded-full bg-primary shrink-0" aria-hidden="true"></span>
           <span class="font-label text-label-sm truncate">${escapeHtml(config.name)}</span>
           ${hasMultipleConfigs ? '<span class="material-symbols-outlined text-[14px] shrink-0">expand_more</span>' : ''}
@@ -1583,7 +1737,7 @@
 
       <main class="flex flex-col gap-gutter-lg">
         <!-- Experiment Protection Banner -->
-        <section aria-label="Proteksi Fase Eksperimen" class="bg-warning-container/45 backdrop-blur-xl border border-warning/30 rounded-2xl p-4 flex flex-col gap-gutter-md shadow-xl shadow-midnight-navy/50">
+        <section aria-label="Proteksi Fase Eksperimen" class="bg-warning-container/60 border border-warning/30 rounded-2xl p-4 flex flex-col gap-gutter-md shadow-lg shadow-midnight-navy/30">
           <div class="flex items-start gap-gutter-md">
             <span class="w-9 h-9 rounded-full bg-warning-container text-on-warning-container border border-warning/30 inline-flex items-center justify-center shrink-0" aria-hidden="true">
               <span class="material-symbols-outlined text-[18px]">lock</span>
@@ -1601,7 +1755,7 @@
         </section>
 
         <!-- Card 1: Parameter Modal & Guardrail -->
-        <section aria-label="Parameter Modal dan Guardrail" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg shadow-xl shadow-midnight-navy/50">
+        <section aria-label="Parameter Modal dan Guardrail" class="glass-card border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg">
           <div class="flex items-center justify-between gap-gutter-sm">
             <h2 class="font-title text-title-md text-on-surface">Parameter Modal &amp; Guardrail</h2>
             <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">shield</span>
@@ -1657,7 +1811,7 @@
         </section>
 
         <!-- Card 2: Preferensi & Sesi -->
-        <section aria-label="Preferensi dan Sesi" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg shadow-xl shadow-midnight-navy/50">
+        <section aria-label="Preferensi dan Sesi" class="glass-card border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg">
           <div class="flex items-center justify-between gap-gutter-sm">
             <h2 class="font-title text-title-md text-on-surface">Preferensi &amp; Sesi</h2>
             <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">tune</span>
@@ -1705,7 +1859,7 @@
         </section>
 
         <!-- Card 3: Data & Backup -->
-        <section aria-label="Data dan Backup" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-md shadow-xl shadow-midnight-navy/50">
+        <section aria-label="Data dan Backup" class="glass-card border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-md">
           <h2 class="font-title text-title-md text-on-surface">Data &amp; Backup</h2>
 
           <div class="flex flex-col gap-gutter-sm">
@@ -1739,7 +1893,7 @@
 
         <!-- Primary CTA: Simpan Pengaturan -->
         <div class="pt-1">
-          <button id="save-config-btn" type="button" class="w-full inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-2xl shadow-midnight-navy/70 transition-transform duration-state-change ease-state-change hover:scale-[1.01] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <button id="save-config-btn" type="button" class="w-full inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-lg shadow-midnight-navy/40 transition-transform duration-state-change ease-state-change hover:scale-[1.01] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
             <span class="font-label text-label-lg text-on-cta">Simpan Pengaturan</span>
             <span class="w-10 h-10 rounded-full bg-on-cta text-cta inline-flex items-center justify-center shrink-0" aria-hidden="true">
               <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
@@ -1784,9 +1938,8 @@
     if (logoutBtn) {
       logoutBtn.addEventListener('click', async () => {
         await apiFetch('/api/auth/logout', { method: 'POST' });
+        resetAllCache();
         state.authenticated = false;
-        state.dashboard = null;
-        state.trades = [];
         state.pinInput = '';
         state.pinError = '';
         showToast('Aplikasi dikunci kembali.', 'info');
@@ -1808,9 +1961,13 @@
             body: JSON.stringify({ confirm: true }),
           });
           if (ok) {
+            invalidateCache();
             state.trades = [];
             showToast('Data eksperimen berhasil direset ke kondisi awal.', 'success');
-            await refreshDashboard();
+            await Promise.all([
+              refreshDashboard({ force: true }),
+              refreshTrades({ force: true }),
+            ]);
             render();
           } else {
             showToast(data.error || 'Gagal mereset data.', 'error');
@@ -1838,9 +1995,10 @@
         showToast(data.error || 'Gagal menyimpan pengaturan.', 'error');
         return;
       }
+      invalidateCache();
       state.form.pair = data.active.default_pair || 'XAUUSD';
       showToast('Pengaturan berhasil disimpan!', 'success');
-      await navigate('/');
+      await navigate('/', { force: true });
     };
 
     document.getElementById('save-config-btn').addEventListener('click', () => {
@@ -1872,7 +2030,7 @@
 
     viewRoot.innerHTML = `
       <main class="flex-1 flex flex-col items-center justify-center gap-gutter-lg py-6">
-        <div class="w-full bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-6 flex flex-col items-center gap-gutter-lg shadow-2xl shadow-midnight-navy/70">
+        <div class="w-full glass-card border border-white/15 rounded-2xl p-6 flex flex-col items-center gap-gutter-lg">
           <div class="w-16 h-16 rounded-full bg-primary-container/70 border border-primary/40 flex items-center justify-center text-primary shadow-[0_0_24px_rgba(56,189,248,0.28)]">
             <span class="material-symbols-outlined text-[30px]" aria-hidden="true">lock</span>
           </div>
@@ -1920,7 +2078,7 @@
               }).join('')}
             </div>
 
-            <button id="pin-submit-btn" type="submit" class="w-full mt-2 inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-2xl shadow-midnight-navy/70 transition-transform duration-state-change ease-state-change hover:scale-[1.01] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <button id="pin-submit-btn" type="submit" class="w-full mt-2 inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-lg shadow-midnight-navy/40 transition-transform duration-state-change ease-state-change hover:scale-[1.01] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
               <span class="font-label text-label-lg text-on-cta">Masuk ke TradeLab</span>
               <span class="w-10 h-10 rounded-full bg-on-cta text-cta inline-flex items-center justify-center shrink-0" aria-hidden="true">
                 <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
@@ -1994,11 +2152,14 @@
       state.pinInput = '';
       state.authenticated = true;
       showToast('Akses diterima. Selamat datang kembali!', 'success');
-      await refreshDashboard();
+      await refreshDashboard({ force: true });
       if (state.route === '/jurnal') {
-        await refreshTrades();
+        await refreshTrades({ force: true });
       }
       render();
+      if (state.route !== '/jurnal') {
+        refreshTrades({ force: true, silent: true });
+      }
     });
   }
 
@@ -2012,7 +2173,7 @@
     }
     if (!state.dashboard) {
       viewRoot.innerHTML = `
-        <div class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-6 text-center">
+        <div class="glass-card border border-white/15 rounded-2xl p-6 text-center">
           <span class="font-label text-label-md text-on-surface-variant">Memuat TradeLab...</span>
         </div>
       `;
@@ -2057,11 +2218,19 @@
     updateBottomNav();
     const ok = await checkAuthStatus();
     if (ok) {
-      await refreshDashboard();
       if (state.route === '/jurnal') {
-        await refreshTrades();
+        await Promise.all([
+          refreshDashboard({ force: true }),
+          refreshTrades({ force: true }),
+        ]);
+      } else {
+        await refreshDashboard({ force: true });
       }
     }
     render();
+    if (ok && state.route !== '/jurnal') {
+      // Prefetch trades in background so first tap to Jurnal is 0 ms
+      refreshTrades({ force: true, silent: true });
+    }
   })();
 })();

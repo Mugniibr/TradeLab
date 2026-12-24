@@ -142,7 +142,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
     <!-- Active View Container -->
     <div id="view-root" class="relative z-10 flex flex-col gap-gutter-lg flex-1">
-      <div class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-6 text-center">
+      <div class="glass-card border border-white/15 rounded-2xl p-6 text-center">
         <span class="font-label text-label-md text-on-surface-variant">Memuat TradeLab...</span>
       </div>
     </div>
@@ -150,7 +150,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
   <!-- Floating Frosted Bottom Navigation Dock -->
   <nav id="bottom-nav" aria-label="Navigasi Utama" class="fixed safe-bottom-nav inset-x-0 z-30 flex justify-center px-page-margin pointer-events-none">
-    <div class="pointer-events-auto w-full max-w-[350px] bg-surface-container-low/80 backdrop-blur-2xl border border-white/15 rounded-full p-1.5 grid grid-cols-3 gap-1 shadow-2xl shadow-midnight-navy/90">
+    <div class="pointer-events-auto w-full max-w-[350px] glass-dock border border-white/15 rounded-full p-1.5 grid grid-cols-3 gap-1">
       <a href="/" data-nav="/" class="nav-link flex flex-col items-center justify-center gap-0.5 py-2 rounded-full bg-primary/20 text-primary transition-colors duration-state-change ease-state-change">
         <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">dashboard</span>
         <span class="font-label text-label-sm">Dashboard</span>
@@ -169,7 +169,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   </nav>
 
   <!-- Modal Root -->
-  <div id="modal-root" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-midnight-navy/75 backdrop-blur-sm p-4" hidden aria-modal="true" role="dialog"></div>
+  <div id="modal-root" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-midnight-navy/80 p-4" hidden aria-modal="true" role="dialog"></div>
 
   <script src="/app.js"></script>
 </body>
