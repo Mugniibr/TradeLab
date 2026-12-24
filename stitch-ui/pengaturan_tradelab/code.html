@@ -1,0 +1,365 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan — TradeLab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#090F1E',
+        'on-background': '#FFFFFF',
+        'midnight-navy': '#090F1E',
+        'slate-blue': '#13223D',
+        'surface': '#0F1A30',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#13223D',
+        'surface-container': '#182A4A',
+        'surface-container-high': '#1E3358',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+        'primary': '#38BDF8',
+        'on-primary': '#090F1E',
+        'primary-container': '#0C4A6E',
+        'on-primary-container': '#E0F2FE',
+        'success': '#10B981',
+        'on-success': '#052E16',
+        'success-container': '#064E3B',
+        'on-success-container': '#D1FAE5',
+        'error': '#F43F5E',
+        'on-error': '#090F1E',
+        'error-container': '#4C0519',
+        'on-error-container': '#FFE4E6',
+        'warning': '#F59E0B',
+        'on-warning': '#090F1E',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FEF3C7',
+        'cta': '#FFFFFF',
+        'on-cta': '#090F1E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'input': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'input-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'gauge-fill': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'gauge-fill': '80ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'gauge-fill': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .ambient-glow-primary {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(19, 34, 61, 0) 70%);
+    }
+    .ambient-glow-subtle {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.10) 0%, rgba(9, 15, 30, 0) 70%);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-midnight-navy to-slate-blue text-on-background font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin pt-6 pb-36 flex flex-col gap-gutter-lg overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Ambient Background Glows -->
+    <div class="pointer-events-none absolute -top-12 -right-12 w-72 h-72 rounded-full ambient-glow-primary" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute top-96 -left-16 w-72 h-72 rounded-full ambient-glow-subtle" aria-hidden="true"></div>
+
+    <!-- Top Header -->
+    <header class="relative z-10 flex items-center justify-between gap-gutter-sm">
+      <div class="flex flex-col gap-0.5">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">Konfigurasi</span>
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">Pengaturan</h1>
+      </div>
+
+      <!-- Active Strategy Badge -->
+      <span data-component-id="badge-info" data-component-type="badge" data-component-variant="status" role="status" class="inline-flex items-center gap-1.5 bg-primary-container/70 backdrop-blur-xl text-on-primary-container border border-primary/30 px-3 py-1.5 rounded-full shrink-0">
+        <span class="w-1.5 h-1.5 rounded-full bg-primary" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">Limit Order XAU 2027 v1.0</span>
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex flex-col gap-gutter-lg">
+
+      <!-- Experiment Protection Banner -->
+      <section aria-label="Proteksi Fase Eksperimen" class="bg-warning-container/45 backdrop-blur-xl border border-warning/30 rounded-2xl p-4 flex flex-col gap-gutter-md shadow-xl shadow-midnight-navy/50">
+        <div class="flex items-start gap-gutter-md">
+          <span class="w-9 h-9 rounded-full bg-warning-container text-on-warning-container border border-warning/30 inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[18px]">lock</span>
+          </span>
+          <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-warning-container text-pretty">
+            Fase Eksperimen Aktif (14/100 Trade). Ubah parameter hanya jika memulai versi strategi baru.
+          </p>
+        </div>
+        <div class="flex justify-end">
+          <button type="button" class="inline-flex items-center gap-1.5 bg-surface-container-low/80 border border-white/15 text-on-surface px-3.5 py-1.5 rounded-full font-label transition-colors duration-state-change ease-state-change hover:bg-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span class="material-symbols-outlined text-[15px] text-primary" aria-hidden="true">add_circle</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm">Buat Versi Baru</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Card 1: Parameter Modal & Guardrail -->
+      <section aria-label="Parameter Modal dan Guardrail" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg shadow-xl shadow-midnight-navy/50">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Parameter Modal &amp; Guardrail</h2>
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">shield</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Modal Awal</span>
+            <input type="text" value="Rp200.000" class="w-full bg-surface-container/70 border border-white/15 rounded-md px-4 py-3 font-input text-input-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label data-component-id="input-field-compact" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Risk per Trade</span>
+              <input type="text" value="Rp5.152" class="w-full bg-surface-container/70 border border-white/15 rounded-md px-3.5 py-3 font-input text-input-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            </label>
+
+            <label data-component-id="input-field-compact" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Target Profit Harian</span>
+              <input type="text" value="Rp5.000" class="w-full bg-surface-container/70 border border-white/15 rounded-md px-3.5 py-3 font-input text-input-md text-on-surface tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            </label>
+          </div>
+        </div>
+
+        <!-- Stepper Controls -->
+        <div class="pt-3 border-t border-white/10 flex flex-col gap-gutter-md">
+          <!-- Stepper 1: Maksimal Entry Harian -->
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Maksimal Entry Harian</span>
+            <div class="inline-flex items-center gap-2 bg-surface-container/75 border border-white/15 rounded-full p-1">
+              <button type="button" data-stepper="entry" data-delta="-1" aria-label="Kurangi Maksimal Entry Harian" class="stepper-btn w-8 h-8 rounded-full bg-surface-container-high text-on-surface inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-primary hover:text-on-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+              </button>
+              <span id="stepper-entry-val" data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums w-6 text-center">3</span>
+              <button type="button" data-stepper="entry" data-delta="1" aria-label="Tambah Maksimal Entry Harian" class="stepper-btn w-8 h-8 rounded-full bg-surface-container-high text-on-surface inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-primary hover:text-on-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stepper 2: Maksimal SL Harian -->
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Maksimal SL Harian</span>
+            <div class="inline-flex items-center gap-2 bg-surface-container/75 border border-white/15 rounded-full p-1">
+              <button type="button" data-stepper="sl" data-delta="-1" aria-label="Kurangi Maksimal SL Harian" class="stepper-btn w-8 h-8 rounded-full bg-surface-container-high text-on-surface inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-primary hover:text-on-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">remove</span>
+              </button>
+              <span id="stepper-sl-val" data-design-text-token="title-md" class="font-title text-title-md text-on-surface tabular-nums w-6 text-center">2</span>
+              <button type="button" data-stepper="sl" data-delta="1" aria-label="Tambah Maksimal SL Harian" class="stepper-btn w-8 h-8 rounded-full bg-surface-container-high text-on-surface inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-primary hover:text-on-primary">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 2: Preferensi & Sesi -->
+      <section aria-label="Preferensi dan Sesi" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg shadow-xl shadow-midnight-navy/50">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Preferensi &amp; Sesi</h2>
+          <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">tune</span>
+        </div>
+
+        <div class="flex flex-col gap-gutter-md">
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Default Pair</span>
+            <input type="text" value="XAUUSD" class="w-full bg-surface-container/70 border border-white/15 rounded-md px-4 py-3 font-input text-input-md text-on-surface uppercase focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <!-- Timezone Display (Locked) -->
+          <div class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Timezone</span>
+            <div class="w-full bg-surface-container/45 border border-white/10 rounded-md px-4 py-3 flex items-center justify-between gap-2">
+              <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">Asia/Jakarta (WIB - Reset 00:00)</span>
+              <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">lock</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Toggle Switches -->
+        <div class="pt-3 border-t border-white/10 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Kunci Otomatis saat Max SL/Entry</span>
+            <button type="button" role="switch" aria-checked="true" aria-label="Kunci Otomatis saat Max SL/Entry" class="pref-switch w-12 h-7 rounded-full bg-success p-1 flex items-center justify-end shrink-0 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="w-5 h-5 rounded-full bg-cta shadow-sm"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Peringatan saat Target Harian Tercapai</span>
+            <button type="button" role="switch" aria-checked="true" aria-label="Peringatan saat Target Harian Tercapai" class="pref-switch w-12 h-7 rounded-full bg-success p-1 flex items-center justify-end shrink-0 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="w-5 h-5 rounded-full bg-cta shadow-sm"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-gutter-md">
+            <span data-design-text-token="body-md" class="font-body text-body-md text-on-surface">Mode Privasi (Sembunyikan Saldo)</span>
+            <button type="button" role="switch" aria-checked="false" aria-label="Mode Privasi (Sembunyikan Saldo)" class="pref-switch w-12 h-7 rounded-full bg-surface-container-high p-1 flex items-center justify-start shrink-0 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="w-5 h-5 rounded-full bg-cta shadow-sm"></span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Card 3: Data & Backup -->
+      <section aria-label="Data dan Backup" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-md shadow-xl shadow-midnight-navy/50">
+        <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Data &amp; Backup</h2>
+
+        <div class="flex flex-col gap-gutter-sm">
+          <button type="button" class="w-full flex items-center justify-between gap-gutter-md bg-surface-container/60 border border-white/10 rounded-xl px-4 py-3 text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-container">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px] text-primary" aria-hidden="true">download</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface">Export Data ke CSV</span>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-on-surface-variant" aria-hidden="true">chevron_right</span>
+          </button>
+
+          <button type="button" class="w-full flex items-center justify-between gap-gutter-md bg-error-container/30 border border-error/25 rounded-xl px-4 py-3 text-error transition-colors duration-state-change ease-state-change hover:bg-error-container/50">
+            <div class="flex items-center gap-gutter-md">
+              <span class="material-symbols-outlined text-[18px] text-error" aria-hidden="true">delete_forever</span>
+              <span data-design-text-token="label-md" class="font-label text-label-md text-error">Reset Data Eksperimen</span>
+            </div>
+            <span class="material-symbols-outlined text-[18px] text-error" aria-hidden="true">chevron_right</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Primary CTA: Simpan Pengaturan -->
+      <div class="pt-1">
+        <!-- COMPONENT: button-primary -->
+        <a href="../dashboard/Dashboard.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-2xl shadow-midnight-navy/70 transition-transform duration-state-change ease-state-change hover:scale-[1.01] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-cta">Simpan Pengaturan</span>
+          <span class="w-10 h-10 rounded-full bg-on-cta text-cta inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+          </span>
+        </a>
+      </div>
+
+    </main>
+
+    <!-- Floating Frosted Bottom Navigation Dock (Identical Shell to Dashboard & Jurnal) -->
+    <nav aria-label="Navigasi Utama" class="fixed bottom-4 inset-x-0 z-30 flex justify-center px-page-margin pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-[350px] bg-surface-container-low/80 backdrop-blur-2xl border border-white/15 rounded-full p-1.5 grid grid-cols-3 gap-1 shadow-2xl shadow-midnight-navy/90">
+        <a href="../dashboard/Dashboard.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Dashboard</span>
+        </a>
+
+        <a href="../jurnal-transaksi/JurnalTransaksi.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Jurnal</span>
+        </a>
+
+        <a href="../pengaturan/Pengaturan.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full bg-primary/20 text-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Pengaturan</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var counts = { entry: 3, sl: 2 };
+      document.querySelectorAll('.stepper-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var key = btn.getAttribute('data-stepper');
+          var delta = parseInt(btn.getAttribute('data-delta'), 10);
+          var next = Math.max(1, Math.min(10, counts[key] + delta));
+          counts[key] = next;
+          document.getElementById('stepper-' + key + '-val').textContent = String(next);
+        });
+      });
+
+      document.querySelectorAll('.pref-switch').forEach(function (sw) {
+        sw.addEventListener('click', function () {
+          var checked = sw.getAttribute('aria-checked') === 'true';
+          var next = !checked;
+          sw.setAttribute('aria-checked', String(next));
+          if (next) {
+            sw.className = 'pref-switch w-12 h-7 rounded-full bg-success p-1 flex items-center justify-end shrink-0 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+          } else {
+            sw.className = 'pref-switch w-12 h-7 rounded-full bg-surface-container-high p-1 flex items-center justify-start shrink-0 transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

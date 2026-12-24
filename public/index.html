@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>TradeLab — Jurnal &amp; Guardrail Trading 2027</title>
+
+  <!-- PWA & iOS Add to Home Screen -->
+  <meta name="theme-color" content="#090F1E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TradeLab">
+  <meta name="description" content="Jurnal trading mobile-first dan sistem disiplin guardrail harian untuk eksperimen trading 2027.">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="/icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/icons/icon-192.png">
+
+  <!-- Exact Stitch Tailwind Configuration -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#090F1E',
+        'on-background': '#FFFFFF',
+        'midnight-navy': '#090F1E',
+        'slate-blue': '#13223D',
+        'surface': '#0F1A30',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#13223D',
+        'surface-container': '#182A4A',
+        'surface-container-high': '#1E3358',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+        'primary': '#38BDF8',
+        'on-primary': '#090F1E',
+        'primary-container': '#0C4A6E',
+        'on-primary-container': '#E0F2FE',
+        'success': '#10B981',
+        'on-success': '#052E16',
+        'success-container': '#064E3B',
+        'on-success-container': '#D1FAE5',
+        'error': '#F43F5E',
+        'on-error': '#090F1E',
+        'error-container': '#4C0519',
+        'on-error-container': '#FFE4E6',
+        'warning': '#F59E0B',
+        'on-warning': '#090F1E',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FEF3C7',
+        'cta': '#FFFFFF',
+        'on-cta': '#090F1E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'input': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'input-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'gauge-fill': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'gauge-fill': '80ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'gauge-fill': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+
+  <!-- Exact Stitch Typography & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body class="bg-gradient-to-b from-midnight-navy to-slate-blue text-on-background font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 inset-x-0 z-50 flex flex-col items-center gap-2 px-page-margin pointer-events-none" aria-live="polite"></div>
+
+  <!-- Main Mobile Shell -->
+  <div id="app-shell" class="relative min-h-screen w-full max-w-[390px] mx-auto px-page-margin safe-top safe-bottom-page flex flex-col gap-gutter-lg overflow-x-hidden">
+    <!-- Ambient Background Glows -->
+    <div id="glow-primary" class="pointer-events-none absolute -top-12 -right-16 w-72 h-72 rounded-full ambient-glow-primary" aria-hidden="true"></div>
+    <div id="glow-subtle" class="pointer-events-none absolute top-72 -left-20 w-80 h-80 rounded-full ambient-glow-subtle" aria-hidden="true"></div>
+
+    <!-- Active View Container -->
+    <div id="view-root" class="relative z-10 flex flex-col gap-gutter-lg flex-1">
+      <div class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-6 text-center">
+        <span class="font-label text-label-md text-on-surface-variant">Memuat TradeLab...</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Frosted Bottom Navigation Dock -->
+  <nav id="bottom-nav" aria-label="Navigasi Utama" class="fixed safe-bottom-nav inset-x-0 z-30 flex justify-center px-page-margin pointer-events-none">
+    <div class="pointer-events-auto w-full max-w-[350px] bg-surface-container-low/80 backdrop-blur-2xl border border-white/15 rounded-full p-1.5 grid grid-cols-3 gap-1 shadow-2xl shadow-midnight-navy/90">
+      <a href="/" data-nav="/" class="nav-link flex flex-col items-center justify-center gap-0.5 py-2 rounded-full bg-primary/20 text-primary transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: 'FILL' 1;" aria-hidden="true">dashboard</span>
+        <span class="font-label text-label-sm">Dashboard</span>
+      </a>
+
+      <a href="/jurnal" data-nav="/jurnal" class="nav-link flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+        <span class="font-label text-label-sm">Jurnal</span>
+      </a>
+
+      <a href="/pengaturan" data-nav="/pengaturan" class="nav-link flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+        <span class="font-label text-label-sm">Pengaturan</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-midnight-navy/75 backdrop-blur-sm p-4" hidden aria-modal="true" role="dialog"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

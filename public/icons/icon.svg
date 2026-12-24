@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#090F1E"/>
+      <stop offset="100%" stop-color="#13223D"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="75%" cy="25%" r="65%">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="line" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <filter id="neon" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="12" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <rect width="512" height="512" rx="112" fill="url(#glow)"/>
+  <rect x="14" y="14" width="484" height="484" rx="102" stroke="#38BDF8" stroke-opacity="0.22" stroke-width="6"/>
+  <path d="M112 348 L205 276 L272 308 L398 154" stroke="url(#line)" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" filter="url(#neon)"/>
+  <circle cx="398" cy="154" r="32" fill="#10B981"/>
+  <circle cx="398" cy="154" r="15" fill="#FFFFFF"/>
+  <line x1="112" y1="396" x2="400" y2="396" stroke="#94A3B8" stroke-opacity="0.35" stroke-width="12" stroke-linecap="round"/>
+</svg>

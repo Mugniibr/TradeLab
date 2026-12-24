@@ -1,0 +1,412 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — TradeLab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#090F1E',
+        'on-background': '#FFFFFF',
+        'midnight-navy': '#090F1E',
+        'slate-blue': '#13223D',
+        'surface': '#0F1A30',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#13223D',
+        'surface-container': '#182A4A',
+        'surface-container-high': '#1E3358',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+        'primary': '#38BDF8',
+        'on-primary': '#090F1E',
+        'primary-container': '#0C4A6E',
+        'on-primary-container': '#E0F2FE',
+        'success': '#10B981',
+        'on-success': '#052E16',
+        'success-container': '#064E3B',
+        'on-success-container': '#D1FAE5',
+        'error': '#F43F5E',
+        'on-error': '#090F1E',
+        'error-container': '#4C0519',
+        'on-error-container': '#FFE4E6',
+        'warning': '#F59E0B',
+        'on-warning': '#090F1E',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FEF3C7',
+        'cta': '#FFFFFF',
+        'on-cta': '#090F1E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'input': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'input-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'gauge-fill': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'gauge-fill': '80ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'gauge-fill': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .ambient-glow-primary {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.18) 0%, rgba(19, 34, 61, 0) 70%);
+    }
+    .ambient-glow-subtle {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.12) 0%, rgba(9, 15, 30, 0) 70%);
+    }
+    .equity-glow {
+      filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.55));
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-midnight-navy to-slate-blue text-on-background font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin pt-6 pb-36 flex flex-col gap-gutter-lg overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Ambient Background Glows -->
+    <div class="pointer-events-none absolute -top-12 -right-16 w-72 h-72 rounded-full ambient-glow-primary" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute top-72 -left-20 w-80 h-80 rounded-full ambient-glow-subtle" aria-hidden="true"></div>
+
+    <!-- Top Header -->
+    <header class="relative z-10 flex items-center justify-between gap-gutter-md">
+      <div class="flex flex-col gap-0.5">
+        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary uppercase tracking-wider">TradeLab</span>
+        <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface text-balance">Hi Gege, Disiplin Hari Ini!</h1>
+      </div>
+
+      <div class="flex items-center gap-gutter-sm shrink-0">
+        <!-- COMPONENT: button-icon (Hide Balance) -->
+        <button id="toggle-balance-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Sembunyikan saldo" aria-pressed="false" class="w-10 h-10 rounded-full bg-surface-container-low/70 backdrop-blur-xl border border-white/15 text-on-surface inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-surface-container/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span id="balance-eye-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>
+        </button>
+
+        <!-- COMPONENT: button-icon (Session Lock) -->
+        <button id="toggle-lock-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Kunci sesi" aria-pressed="false" class="w-10 h-10 rounded-full bg-surface-container-low/70 backdrop-blur-xl border border-white/15 text-on-surface inline-flex items-center justify-center transition-colors duration-state-change ease-state-change hover:bg-surface-container/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span id="session-lock-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">lock_open</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 flex flex-col gap-gutter-lg">
+
+      <!-- Hero Balance Card (Frosted Glass) -->
+      <section aria-label="Ringkasan Saldo dan Guardrail" class="relative bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg shadow-2xl shadow-midnight-navy/60">
+        <div class="flex items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Total Ekuitas</span>
+            <p id="hero-balance-value" data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface tabular-nums">Rp204.200</p>
+          </div>
+          <!-- COMPONENT: badge-success -->
+          <span data-component-id="badge-success" data-component-type="badge" data-component-variant="success" role="status" class="inline-flex items-center gap-1 bg-success-container text-on-success-container border border-success/30 px-3 py-1 rounded-full shrink-0">
+            <span class="material-symbols-outlined text-[14px]" aria-hidden="true">trending_up</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm tabular-nums">+2.10%</span>
+          </span>
+        </div>
+
+        <!-- Daily Guardrail Status Bar -->
+        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center gap-gutter-sm">
+          <div class="inline-flex items-center gap-1.5 bg-surface-container/75 border border-white/10 px-3 py-1.5 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-primary" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">Entry 1/3</span>
+          </div>
+          <div class="inline-flex items-center gap-1.5 bg-surface-container/75 border border-white/10 px-3 py-1.5 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-success" aria-hidden="true"></span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">SL 0/2</span>
+          </div>
+          <div class="inline-flex items-center gap-1.5 bg-surface-container/75 border border-white/10 px-3 py-1.5 rounded-full">
+            <span class="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">flag</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface tabular-nums">Target Rp4.200 / Rp5.000</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Radial Progress Gauge Card -->
+      <section aria-label="Progres Pengumpulan Data" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col items-center gap-gutter-sm shadow-xl shadow-midnight-navy/50">
+        <div class="w-full flex items-center justify-between">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Target Sampel</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums">14% Selesai</span>
+        </div>
+
+        <div class="relative w-full max-w-[260px] flex flex-col items-center pt-2">
+          <svg viewBox="0 0 240 140" class="w-full h-auto overflow-visible" role="img" aria-label="Progres 14 dari 100 trade">
+            <defs>
+              <linearGradient id="gaugeArcGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#38BDF8"></stop>
+                <stop offset="100%" stop-color="#10B981"></stop>
+              </linearGradient>
+              <filter id="gaugeGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3.5" result="blur"></feGaussianBlur>
+                <feMerge>
+                  <feMergeNode in="blur"></feMergeNode>
+                  <feMergeNode in="SourceGraphic"></feMergeNode>
+                </feMerge>
+              </filter>
+            </defs>
+
+            <!-- Tick marks along the 180-degree semi-circle -->
+            <g id="gauge-ticks" stroke="#94A3B8" stroke-opacity="0.35" stroke-width="1.5" stroke-linecap="round">
+              <!-- 19 radial ticks from 180deg to 0deg around center (120, 120) radius 98..106 -->
+              <line x1="16" y1="120" x2="24" y2="120"></line>
+              <line x1="17.6" y1="101.9" x2="25.5" y2="103.3"></line>
+              <line x1="22.3" y1="84.4" x2="29.8" y2="87.2"></line>
+              <line x1="29.9" y1="68.0" x2="36.9" y2="72.0"></line>
+              <line x1="40.3" y1="53.1" x2="46.5" y2="58.3"></line>
+              <line x1="53.1" y1="40.3" x2="58.3" y2="46.5"></line>
+              <line x1="68.0" y1="29.9" x2="72.0" y2="36.9"></line>
+              <line x1="84.4" y1="22.3" x2="87.2" y2="29.8"></line>
+              <line x1="101.9" y1="17.6" x2="103.3" y2="25.5"></line>
+              <line x1="120" y1="16" x2="120" y2="24"></line>
+              <line x1="138.1" y1="17.6" x2="136.7" y2="25.5"></line>
+              <line x1="155.6" y1="22.3" x2="152.8" y2="29.8"></line>
+              <line x1="172.0" y1="29.9" x2="168.0" y2="36.9"></line>
+              <line x1="186.9" y1="40.3" x2="181.7" y2="46.5"></line>
+              <line x1="199.7" y1="53.1" x2="193.5" y2="58.3"></line>
+              <line x1="210.1" y1="68.0" x2="203.1" y2="72.0"></line>
+              <line x1="217.7" y1="84.4" x2="210.2" y2="87.2"></line>
+              <line x1="222.4" y1="101.9" x2="214.5" y2="103.3"></line>
+              <line x1="224" y1="120" x2="216" y2="120"></line>
+            </g>
+
+            <!-- Track Arc (r=86, semi-circle circumference = pi*86 = 270.18) -->
+            <path d="M 34 120 A 86 86 0 0 1 206 120" fill="none" stroke="#1E3358" stroke-width="12" stroke-linecap="round"></path>
+
+            <!-- Active Progress Arc (14% of 270.18 = 37.82) -->
+            <path d="M 34 120 A 86 86 0 0 1 206 120" fill="none" stroke="url(#gaugeArcGrad)" stroke-width="12" stroke-linecap="round" stroke-dasharray="37.8 270.2" filter="url(#gaugeGlow)"></path>
+          </svg>
+
+          <!-- Center Gauge Readout -->
+          <div class="absolute bottom-2 inset-x-0 flex flex-col items-center gap-0.5 text-center">
+            <p data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-on-surface tabular-nums">14 / 100</p>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Fase Pengumpulan Data</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2x2 Glass Stat Grid -->
+      <section aria-label="Metrik Performa" class="grid grid-cols-2 gap-gutter-md items-stretch">
+        <!-- Stat 1: Win Rate -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Win Rate</span>
+            <span class="material-symbols-outlined text-[16px] text-success" aria-hidden="true">check_circle</span>
+          </div>
+          <p data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface tabular-nums">62.5%</p>
+        </article>
+
+        <!-- Stat 2: Profit Factor -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Profit Factor</span>
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">bolt</span>
+          </div>
+          <p data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface tabular-nums">1.84</p>
+        </article>
+
+        <!-- Stat 3: Max Drawdown -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Max Drawdown</span>
+            <span class="material-symbols-outlined text-[16px] text-error" aria-hidden="true">south_east</span>
+          </div>
+          <p data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface tabular-nums">2.58%</p>
+        </article>
+
+        <!-- Stat 4: Discipline Score -->
+        <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="h-full bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-4 flex flex-col justify-between gap-gutter-sm">
+          <div class="flex items-center justify-between gap-1">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Discipline Score</span>
+            <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">shield</span>
+          </div>
+          <p data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface tabular-nums">95%</p>
+        </article>
+      </section>
+
+      <!-- Equity Curve Card -->
+      <section aria-label="Kurva Ekuitas" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-md shadow-xl shadow-midnight-navy/50">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <div class="flex flex-col gap-0.5">
+            <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Equity Curve</h2>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">14 Transaksi Terakhir</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums">+Rp14.200</span>
+        </div>
+
+        <div class="w-full">
+          <svg viewBox="0 0 320 100" class="w-full h-24 overflow-visible" role="img" aria-label="Grafik pertumbuhan saldo">
+            <defs>
+              <linearGradient id="equityArea" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.32"></stop>
+                <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"></stop>
+              </linearGradient>
+            </defs>
+            <!-- Subtle horizontal grid lines -->
+            <line x1="0" y1="25" x2="320" y2="25" stroke="#94A3B8" stroke-opacity="0.12" stroke-dasharray="4 4"></line>
+            <line x1="0" y1="55" x2="320" y2="55" stroke="#94A3B8" stroke-opacity="0.12" stroke-dasharray="4 4"></line>
+            <line x1="0" y1="85" x2="320" y2="85" stroke="#94A3B8" stroke-opacity="0.12" stroke-dasharray="4 4"></line>
+
+            <!-- Area Fill -->
+            <path d="M 0 84 C 28 80, 42 70, 68 74 C 92 78, 108 58, 134 55 C 160 52, 174 62, 198 46 C 224 28, 248 36, 274 20 C 292 10, 306 14, 320 8 L 320 100 L 0 100 Z" fill="url(#equityArea)"></path>
+
+            <!-- Glowing Cyan Line -->
+            <path d="M 0 84 C 28 80, 42 70, 68 74 C 92 78, 108 58, 134 55 C 160 52, 174 62, 198 46 C 224 28, 248 36, 274 20 C 292 10, 306 14, 320 8" fill="none" stroke="#38BDF8" stroke-width="2.75" stroke-linecap="round" stroke-linejoin="round" class="equity-glow"></path>
+
+            <!-- Current Point Dot -->
+            <circle cx="320" cy="8" r="4.5" fill="#38BDF8" stroke="#090F1E" stroke-width="2"></circle>
+          </svg>
+        </div>
+      </section>
+
+      <!-- Primary Floating/Bottom CTA + Guardrail Lock State Preview -->
+      <section aria-label="Aksi Catat Trade" class="flex flex-col gap-gutter-sm pt-1">
+        <a id="primary-trade-cta" href="../catat-trade/CatatTrade.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-2xl shadow-midnight-navy/70 transition-transform duration-state-change ease-state-change hover:scale-[1.01] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-cta">+ Catat Trade</span>
+          <span class="w-10 h-10 rounded-full bg-on-cta text-cta inline-flex items-center justify-center shrink-0" aria-hidden="true">
+            <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+          </span>
+        </a>
+
+        <!-- Locked State Visual Note (also toggles when Session Lock is clicked) -->
+        <div id="locked-cta-preview" class="flex items-center justify-between gap-gutter-sm bg-surface-container-low/50 border border-white/10 rounded-xl px-4 py-2.5">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-[16px] text-error" aria-hidden="true">lock</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Mode Terkunci (Max SL 2/2 atau Entry 3/3)</span>
+          </div>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Nonaktif</span>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Floating Frosted Bottom Navigation Dock -->
+    <nav aria-label="Navigasi Utama" class="fixed bottom-4 inset-x-0 z-30 flex justify-center px-page-margin pointer-events-none">
+      <div class="pointer-events-auto w-full max-w-[350px] bg-surface-container-low/80 backdrop-blur-2xl border border-white/15 rounded-full p-1.5 grid grid-cols-3 gap-1 shadow-2xl shadow-midnight-navy/90">
+        <a href="../dashboard/Dashboard.html" aria-current="page" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full bg-primary/20 text-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">dashboard</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Dashboard</span>
+        </a>
+
+        <a href="../jurnal-transaksi/JurnalTransaksi.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Jurnal</span>
+        </a>
+
+        <a href="../pengaturan/Pengaturan.html" class="flex flex-col items-center justify-center gap-0.5 py-2 rounded-full text-on-surface-variant hover:text-on-surface transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span>
+          <span data-design-text-token="label-sm" class="font-label text-label-sm">Pengaturan</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    (function () {
+      var balanceBtn = document.getElementById('toggle-balance-btn');
+      var balanceIcon = document.getElementById('balance-eye-icon');
+      var balanceVal = document.getElementById('hero-balance-value');
+      var isHidden = false;
+
+      if (balanceBtn) {
+        balanceBtn.addEventListener('click', function () {
+          isHidden = !isHidden;
+          balanceBtn.setAttribute('aria-pressed', String(isHidden));
+          balanceIcon.textContent = isHidden ? 'visibility_off' : 'visibility';
+          balanceVal.textContent = isHidden ? 'Rp•••.•••' : 'Rp204.200';
+        });
+      }
+
+      var lockBtn = document.getElementById('toggle-lock-btn');
+      var lockIcon = document.getElementById('session-lock-icon');
+      var cta = document.getElementById('primary-trade-cta');
+      var isLocked = false;
+
+      if (lockBtn) {
+        lockBtn.addEventListener('click', function () {
+          isLocked = !isLocked;
+          lockBtn.setAttribute('aria-pressed', String(isLocked));
+          lockIcon.textContent = isLocked ? 'lock' : 'lock_open';
+          if (isLocked) {
+            cta.classList.add('opacity-50', 'pointer-events-none');
+            cta.querySelector('span[data-design-text-token]').textContent = 'Terkunci (Max SL/Entry)';
+          } else {
+            cta.classList.remove('opacity-50', 'pointer-events-none');
+            cta.querySelector('span[data-design-text-token]').textContent = '+ Catat Trade';
+          }
+        });
+      }
+    })();
+  </script>
+
+
+</body></html>

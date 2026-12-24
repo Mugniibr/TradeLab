@@ -1,0 +1,331 @@
+<!DOCTYPE html><html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catat Trade — TradeLab</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'background': '#090F1E',
+        'on-background': '#FFFFFF',
+        'midnight-navy': '#090F1E',
+        'slate-blue': '#13223D',
+        'surface': '#0F1A30',
+        'on-surface': '#FFFFFF',
+        'surface-container-low': '#13223D',
+        'surface-container': '#182A4A',
+        'surface-container-high': '#1E3358',
+        'on-surface-variant': '#94A3B8',
+        'outline': '#334155',
+        'outline-variant': '#1E293B',
+        'primary': '#38BDF8',
+        'on-primary': '#090F1E',
+        'primary-container': '#0C4A6E',
+        'on-primary-container': '#E0F2FE',
+        'success': '#10B981',
+        'on-success': '#052E16',
+        'success-container': '#064E3B',
+        'on-success-container': '#D1FAE5',
+        'error': '#F43F5E',
+        'on-error': '#090F1E',
+        'error-container': '#4C0519',
+        'on-error-container': '#FFE4E6',
+        'warning': '#F59E0B',
+        'on-warning': '#090F1E',
+        'warning-container': '#451A03',
+        'on-warning-container': '#FEF3C7',
+        'cta': '#FFFFFF',
+        'on-cta': '#090F1E',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        '2xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '20px',
+        'section': '24px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'input': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-lg-mobile': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '500' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'input-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'gauge-fill': '600ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'gauge-fill': '80ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'gauge-fill': 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    [hidden] { display: none !important; }
+    .ambient-glow-primary {
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.16) 0%, rgba(19, 34, 61, 0) 70%);
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-b from-midnight-navy to-slate-blue text-on-background font-body antialiased selection:bg-primary selection:text-on-primary">
+
+  <div class="relative min-h-[884px] w-full max-w-[390px] mx-auto px-page-margin pt-6 pb-10 flex flex-col gap-gutter-lg overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Ambient Background Glow -->
+    <div class="pointer-events-none absolute -top-10 left-1/2 -translate-x-1/2 w-80 h-64 rounded-full ambient-glow-primary" aria-hidden="true"></div>
+
+    <!-- Top Bar -->
+    <header class="relative z-10 flex items-center gap-gutter-md">
+      <!-- COMPONENT: button-icon (Back) -->
+      <a href="../dashboard/Dashboard.html" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" aria-label="Kembali ke Dashboard" class="w-10 h-10 rounded-full bg-surface-container-low/70 backdrop-blur-xl border border-white/15 text-on-surface inline-flex items-center justify-center shrink-0 transition-colors duration-state-change ease-state-change hover:bg-surface-container/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_back</span>
+      </a>
+      <h1 data-design-text-token="headline-lg-mobile" class="font-headline text-headline-lg-mobile text-on-surface">Catat Pending Order</h1>
+    </header>
+
+    <!-- Main Form Content -->
+    <main class="relative z-10 flex flex-col gap-gutter-lg flex-1">
+
+      <!-- Guardrail Banner -->
+      <div role="status" class="w-full bg-primary-container/60 backdrop-blur-xl border border-primary/30 rounded-full px-4 py-2 flex items-center justify-center gap-2">
+        <span class="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">shield</span>
+        <span data-design-text-token="label-md" class="font-label text-label-md text-on-primary-container tabular-nums">Sisa Kuota: 2 Entry • 2 SL</span>
+      </div>
+
+      <!-- Segmented Toggle: BUY / SELL -->
+      <div role="group" aria-label="Arah Transaksi" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 p-1.5 rounded-full grid grid-cols-2 gap-1.5">
+        <button id="btn-buy" type="button" aria-pressed="true" class="py-2.5 rounded-full bg-success text-on-success font-label shadow-lg shadow-success/20 transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">BUY</span>
+        </button>
+        <button id="btn-sell" type="button" aria-pressed="false" class="py-2.5 rounded-full text-on-surface-variant hover:text-on-surface font-label transition-colors duration-state-change ease-state-change">
+          <span data-design-text-token="label-lg" class="font-label text-label-lg">SELL</span>
+        </button>
+      </div>
+
+      <!-- Form Inputs Card -->
+      <form id="trade-form" class="flex flex-col gap-gutter-lg">
+        <div class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-lg shadow-xl shadow-midnight-navy/50">
+          <!-- Pair -->
+          <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Pair</span>
+            <input id="input-pair" type="text" value="XAUUSD" placeholder="XAUUSD" class="w-full bg-surface-container/70 border border-white/15 rounded-md px-4 py-3 font-input text-input-md text-on-surface placeholder:text-on-surface-variant/60 uppercase focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+
+          <!-- Entry Price -->
+          <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Entry Price</span>
+            <div class="relative flex items-center">
+              <span class="material-symbols-outlined text-[18px] text-primary absolute left-3.5 pointer-events-none" aria-hidden="true">candlestick_chart</span>
+              <input id="input-entry" type="text" inputmode="decimal" value="2645.00" placeholder="0.00" class="w-full bg-surface-container/70 border border-white/15 rounded-md pl-10 pr-4 py-3 font-input text-input-md text-on-surface placeholder:text-on-surface-variant/60 tabular-nums focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+            </div>
+          </label>
+
+          <!-- Stop Loss & Take Profit -->
+          <div class="grid grid-cols-2 gap-gutter-md">
+            <label data-component-id="input-field-compact" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-error">Stop Loss (SL)</span>
+              <input id="input-sl" type="text" inputmode="decimal" value="2640.00" placeholder="0.00" class="w-full bg-surface-container/70 border border-error/30 rounded-md px-3.5 py-3 font-input text-input-md text-on-surface placeholder:text-on-surface-variant/60 tabular-nums focus:outline-none focus:border-error focus:ring-1 focus:ring-error">
+            </label>
+
+            <label data-component-id="input-field-compact" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-1.5">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-success">Take Profit (TP)</span>
+              <input id="input-tp" type="text" inputmode="decimal" value="2655.00" placeholder="0.00" class="w-full bg-surface-container/70 border border-success/30 rounded-md px-3.5 py-3 font-input text-input-md text-on-surface placeholder:text-on-surface-variant/60 tabular-nums focus:outline-none focus:border-success focus:ring-1 focus:ring-success">
+            </label>
+          </div>
+
+          <!-- Session Selector Pills -->
+          <div class="flex flex-col gap-2">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Session</span>
+            <div role="group" aria-label="Pilih Sesi Trading" class="grid grid-cols-3 gap-gutter-sm">
+              <button type="button" data-session="Asia" class="session-pill py-2 rounded-full border border-white/15 bg-surface-container/60 text-on-surface-variant font-label text-label-md transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md">Asia</span>
+              </button>
+              <button type="button" data-session="London" aria-pressed="true" class="session-pill py-2 rounded-full border border-primary/50 bg-primary/20 text-primary font-label text-label-md transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md">London</span>
+              </button>
+              <button type="button" data-session="NY" class="session-pill py-2 rounded-full border border-white/15 bg-surface-container/60 text-on-surface-variant font-label text-label-md transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-md">NY</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Auto-Calculated Preview Card -->
+        <section aria-label="Kalkulasi Risiko" class="bg-surface-container-low/65 backdrop-blur-xl border border-primary/25 rounded-2xl p-4 grid grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-0.5">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Planned R:R</span>
+            <p id="calc-rr" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">1:2.0</p>
+          </div>
+          <div class="flex flex-col gap-0.5 items-end text-right">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-on-surface-variant">Est. Risk</span>
+            <p id="calc-risk" data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface tabular-nums">Rp5.152</p>
+          </div>
+        </section>
+
+        <!-- Discipline Toggle & Notes -->
+        <section aria-label="Checklist Disiplin" class="bg-surface-container-low/65 backdrop-blur-xl border border-white/15 rounded-2xl p-5 flex flex-col gap-gutter-md">
+          <div class="flex items-center justify-between gap-gutter-md">
+            <div class="flex flex-col gap-0.5">
+              <span data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Sesuai Plan?</span>
+              <span id="plan-status-text" data-design-text-token="body-sm" class="font-body text-body-sm text-success">Ya — Eksekusi sesuai SOP</span>
+            </div>
+            <button id="plan-toggle" type="button" role="switch" aria-checked="true" aria-label="Sesuai Plan" class="w-14 h-8 rounded-full bg-success p-1 flex items-center justify-end transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+              <span class="w-6 h-6 rounded-full bg-cta shadow-md"></span>
+            </button>
+          </div>
+
+          <label class="flex flex-col gap-1.5">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-variant">Catatan Singkat</span>
+            <input type="text" placeholder="Contoh: Sweep liquidity H1 + konfirmasi BOS" class="w-full bg-surface-container/70 border border-white/15 rounded-md px-4 py-3 font-input text-input-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+          </label>
+        </section>
+
+        <!-- Bottom CTA -->
+        <div class="pt-1">
+          <!-- COMPONENT: button-primary -->
+          <a id="save-order-btn" href="../jurnal-transaksi/JurnalTransaksi.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="w-full inline-flex items-center justify-between gap-4 bg-cta text-on-cta pl-6 pr-2 py-2 rounded-full font-label shadow-2xl shadow-midnight-navy/70 transition-transform duration-state-change ease-state-change hover:scale-[1.01] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <span data-design-text-token="label-lg" class="font-label text-label-lg text-on-cta">Simpan Order</span>
+            <span class="w-10 h-10 rounded-full bg-on-cta text-cta inline-flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+            </span>
+          </a>
+        </div>
+      </form>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var btnBuy = document.getElementById('btn-buy');
+      var btnSell = document.getElementById('btn-sell');
+      var side = 'BUY';
+
+      function setSide(next) {
+        side = next;
+        if (side === 'BUY') {
+          btnBuy.setAttribute('aria-pressed', 'true');
+          btnBuy.className = 'py-2.5 rounded-full bg-success text-on-success font-label shadow-lg shadow-success/20 transition-colors duration-state-change ease-state-change';
+          btnSell.setAttribute('aria-pressed', 'false');
+          btnSell.className = 'py-2.5 rounded-full text-on-surface-variant hover:text-on-surface font-label transition-colors duration-state-change ease-state-change';
+        } else {
+          btnSell.setAttribute('aria-pressed', 'true');
+          btnSell.className = 'py-2.5 rounded-full bg-error text-on-error font-label shadow-lg shadow-error/20 transition-colors duration-state-change ease-state-change';
+          btnBuy.setAttribute('aria-pressed', 'false');
+          btnBuy.className = 'py-2.5 rounded-full text-on-surface-variant hover:text-on-surface font-label transition-colors duration-state-change ease-state-change';
+        }
+      }
+
+      btnBuy.addEventListener('click', function () { setSide('BUY'); });
+      btnSell.addEventListener('click', function () { setSide('SELL'); });
+
+      var sessionBtns = document.querySelectorAll('.session-pill');
+      sessionBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          sessionBtns.forEach(function (b) {
+            b.setAttribute('aria-pressed', 'false');
+            b.className = 'session-pill py-2 rounded-full border border-white/15 bg-surface-container/60 text-on-surface-variant font-label text-label-md transition-colors duration-state-change ease-state-change';
+          });
+          btn.setAttribute('aria-pressed', 'true');
+          btn.className = 'session-pill py-2 rounded-full border border-primary/50 bg-primary/20 text-primary font-label text-label-md transition-colors duration-state-change ease-state-change';
+        });
+      });
+
+      var planToggle = document.getElementById('plan-toggle');
+      var planText = document.getElementById('plan-status-text');
+      var isPlan = true;
+      planToggle.addEventListener('click', function () {
+        isPlan = !isPlan;
+        planToggle.setAttribute('aria-checked', String(isPlan));
+        if (isPlan) {
+          planToggle.className = 'w-14 h-8 rounded-full bg-success p-1 flex items-center justify-end transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+          planText.textContent = 'Ya — Eksekusi sesuai SOP';
+          planText.className = 'font-body text-body-sm text-success';
+        } else {
+          planToggle.className = 'w-14 h-8 rounded-full bg-surface-container-high p-1 flex items-center justify-start transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary';
+          planText.textContent = 'Tidak — Impulsif / Di luar plan';
+          planText.className = 'font-body text-body-sm text-error';
+        }
+      });
+
+      var entryIn = document.getElementById('input-entry');
+      var slIn = document.getElementById('input-sl');
+      var tpIn = document.getElementById('input-tp');
+      var calcRr = document.getElementById('calc-rr');
+
+      function updateRr() {
+        var e = parseFloat(entryIn.value);
+        var sl = parseFloat(slIn.value);
+        var tp = parseFloat(tpIn.value);
+        if (!isNaN(e) && !isNaN(sl) && !isNaN(tp)) {
+          var riskDist = Math.abs(e - sl);
+          var rewardDist = Math.abs(tp - e);
+          if (riskDist > 0) {
+            calcRr.textContent = '1:' + (rewardDist / riskDist).toFixed(1);
+          }
+        }
+      }
+      [entryIn, slIn, tpIn].forEach(function (el) {
+        el.addEventListener('input', updateRr);
+      });
+    })();
+  </script>
+
+
+</body></html>
